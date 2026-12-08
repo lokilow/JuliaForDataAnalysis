@@ -87,6 +87,32 @@ Two snippets that are not in the startup file but came up:
 - `show(df; truncate=0, allcols=true)` prints a data frame without cutting long cells or hiding columns.
 - A string placed directly above a function becomes its documentation, shown by `?name`.
 
+## Defining your own module
+
+A module exists only where the code says `module Name ... end`. File names play no part, and `include` simply runs a file's code at that point.
+
+**Single file, for helpers used only in `jda`:**
+
+```julia
+# jda/JDAUtils.jl
+module JDAUtils
+export wide
+using DataFrames
+wide(df) = show(df; truncate=0, allcols=true)
+end
+```
+
+```julia
+includet("JDAUtils.jl")   # include(...) without Revise
+using .JDAUtils           # the dot means a module defined here, not a package
+```
+
+**Local package, for code shared across projects:** in the `jda` session run `]generate ../DSUtils` then `]dev ../DSUtils`. After that `using DSUtils` works with no dot and no `include`, and Revise tracks it automatically. The package lists its own dependencies in its own `Project.toml`.
+
+- `export` decides which names `using` brings in unqualified. Other names stay reachable as `JDAUtils.name`.
+- `using M` brings in the exported names. `import M` brings in only `M`, so calls are written `M.f`.
+- Adding a method to another module's function requires the qualified name, as in `Base.show(...)`.
+
 ## Messages that look like problems but are not
 
 - **"Manifest resolved with a different julia version":** expected after a Julia upgrade. Running `up` rewrites the manifest and clears it.
