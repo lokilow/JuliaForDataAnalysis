@@ -1,4 +1,5 @@
 # jda/startup.jl
+using Revise
 
 macro w_str(s)  Expr(:vect, String.(split(s))...) end
 macro wa_str(s) Expr(:vect, QuoteNode.(Symbol.(split(s)))...) end
