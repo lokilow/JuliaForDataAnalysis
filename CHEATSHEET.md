@@ -113,6 +113,39 @@ using .JDAUtils           # the dot means a module defined here, not a package
 - `using M` brings in the exported names. `import M` brings in only `M`, so calls are written `M.f`.
 - Adding a method to another module's function requires the qualified name, as in `Base.show(...)`.
 
+## Getting a clean slate
+
+Julia has no command that clears all variables. A scratch module gives the same effect without restarting:
+
+```julia
+module Scratch end
+using REPL
+REPL.activate(Scratch)     # prompt becomes (Main.Scratch) julia>
+```
+
+- Everything defined at that prompt lives in `Scratch`, not in `Main`.
+- Reset by running `module Scratch end` and `REPL.activate(Main.Scratch)` again.
+- `REPL.activate(Main)` returns to the normal prompt.
+- A full restart is ctrl-D, then up-arrow and Enter in the shell. For Zed's inline kernel, shut it down from `repl: sessions` and run a line to start a new one.
+- Structs and constants can be redefined in place since Julia 1.12, so changing a type no longer needs a restart.
+
+## Anonymous functions
+
+The argument list goes before `->`. Parentheses are required for zero arguments or for more than one.
+
+```julia
+() -> rand(1:100)        # no arguments
+x -> 2x                  # one argument
+(a, b) -> a + b          # several arguments
+_ -> rand(1:100)         # one argument, ignored; calling it with none fails
+
+roll() = rand(1:100)     # named short form, preferred when it gets a name
+
+map(1:3) do i            # do block: passes the body as the first argument
+    i^2
+end
+```
+
 ## Messages that look like problems but are not
 
 - **"Manifest resolved with a different julia version":** expected after a Julia upgrade. Running `up` rewrites the manifest and clears it.
